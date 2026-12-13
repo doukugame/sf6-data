@@ -95,27 +95,50 @@
   }
   .ghost-btn:active{background:#2c2c2c}
 
-  .seasonbar{
-    max-width:640px;margin:0 auto;padding:6px 16px 10px;
-    display:flex;align-items:center;gap:10px;
-    font-size:11.5px;color:#8a8a8a;
+  /* ============================ 倒计时 ============================ */
+  .countdown{
+    margin-bottom:14px;padding:16px 14px 12px;border-radius:18px;text-align:center;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,90,31,.15), transparent 62%),
+      #1e1e1e;
+    border:1px solid rgba(255,90,31,.22);
   }
-  .seasonbar b{color:#d0d0d0;font-weight:700}
-  .linkbtn{color:#ff8a4c;font-size:11.5px;text-decoration:underline;text-underline-offset:2px}
+  .countdown__title{
+    font-size:11.5px;font-weight:700;letter-spacing:1.5px;color:#ffb08a;
+  }
+  .countdown__row{
+    display:flex;align-items:baseline;justify-content:center;gap:8px;
+    margin:10px 0 2px;
+  }
+  .cd-item{display:flex;align-items:baseline;gap:3px}
+  .cd-item b{
+    font-size:clamp(30px, 9vw, 40px);font-weight:800;line-height:1;
+    font-variant-numeric:tabular-nums;letter-spacing:.5px;
+    background:linear-gradient(180deg,#ffffff,#ffc4a3);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .cd-item span{font-size:11px;font-weight:600;color:#8a8a8a}
+  .cd-sep{font-size:clamp(20px, 6vw, 26px);font-weight:700;line-height:1;color:#4a4a4a}
+  .countdown__row.is-over b{
+    background:linear-gradient(180deg,#7a7a7a,#5a5a5a);
+    -webkit-background-clip:text;background-clip:text;
+  }
+  .cd-link{
+    display:inline-block;margin-top:6px;padding:4px 6px;
+    font-size:11px;color:#8a8a8a;
+    text-decoration:underline;text-underline-offset:2px;
+  }
 
   /* ============================ 主体 ============================ */
   .main{
     max-width:640px;margin:0 auto;
-    padding:0 16px calc(122px + var(--safe-b));
+    padding:14px 16px calc(172px + var(--safe-b));
   }
 
   .banner{
     border-radius:14px;padding:11px 14px;font-size:13px;line-height:1.6;margin-bottom:12px;
     border:1px solid rgba(255,95,95,.4);
     background:rgba(255,95,95,.09);color:#ffc4c4;
-  }
-  .banner--muted{
-    border-color:rgba(255,196,0,.3);background:rgba(255,196,0,.07);color:#ffe9a8;
   }
 
   .sync{text-align:center;font-size:13px;color:var(--muted);padding:26px 0}
@@ -165,6 +188,7 @@
     background:#2e2e2e;border:1px solid #3f3f3f;
   }
   .panel__hint{font-size:11px;color:#777;line-height:1.5}
+  .panel__body .cd-link{align-self:flex-start;margin-top:0}
 
   .tokenbar{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -251,15 +275,22 @@
     padding:12px 16px calc(12px + var(--safe-b));
     background:linear-gradient(180deg,rgba(26,26,26,0),rgba(26,26,26,.94) 34%,#1a1a1a 70%);
     border-top:1px solid #262626;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
   }
   .win-btn{
-    display:block;width:100%;max-width:608px;margin:0 auto;
-    height:54px;border-radius:16px;font-size:17px;font-weight:800;letter-spacing:1px;
+    display:block;width:100%;max-width:608px;
+    height:52px;border-radius:16px;font-size:17px;font-weight:800;letter-spacing:1px;
     background:linear-gradient(180deg,#ff6a2b,#e2451a);
     box-shadow:0 12px 26px rgba(255,90,31,.26);
     transition:transform .12s;
   }
   .win-btn:active{transform:scale(.99)}
+  .join-btn{
+    display:block;width:100%;max-width:608px;height:44px;
+    border-radius:14px;font-size:14px;font-weight:700;
+    color:#cfcfcf;background:#242424;border:1px solid #3a3a3a;
+  }
+  .join-btn:active{background:#2c2c2c}
 
   /* ============================ 弹窗 / 底部抽屉 ============================ */
   .toast{
@@ -406,14 +437,20 @@
     </div>
   </header>
 
-  <div class="seasonbar" id="seasonBar">
-    <span id="seasonText">—</span>
-    <button type="button" class="linkbtn" id="historyBtn">历史赛季</button>
-  </div>
-
   <main class="main">
     <div class="banner" id="alertBanner" hidden></div>
-    <div class="banner banner--muted" id="seasonBanner" hidden></div>
+
+    <div class="countdown" id="countdown">
+      <div class="countdown__title" id="cdTitle">尚未开启赛季</div>
+      <div class="countdown__row" id="cdRow">
+        <div class="cd-item"><b id="cdD">0</b><span>天</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-item"><b id="cdH">00</b><span>时</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-item"><b id="cdM">00</b><span>分</span></div>
+      </div>
+      <button type="button" class="cd-link" id="historyBtn">历史赛季</button>
+    </div>
 
     <section class="admin" id="adminBox" hidden>
       <form class="add" id="addForm" autocomplete="off">
@@ -426,14 +463,12 @@
         <summary class="panel__head">赛季设置</summary>
         <div class="panel__body">
           <div class="panel__row">
-            <input id="seasonName" type="text" maxlength="12" placeholder="赛季名，如 S1" aria-label="赛季名称">
-          </div>
-          <div class="panel__row">
-            <input id="seasonEnd" type="date" aria-label="赛季结束日期">
+            <input id="seasonStart" type="date" aria-label="赛季开始日期">
+            <input id="seasonDays" type="number" min="1" max="365" step="1" placeholder="天数" aria-label="赛季天数">
             <button type="button" id="seasonSave">保存</button>
           </div>
-          <button type="button" class="ghost-btn" id="seasonClose" style="width:100%">立即结束并归档</button>
-          <p class="panel__hint">到期后自动归档旧成绩并开新赛季（需要你的设备打开一次页面）。</p>
+          <p class="panel__hint">从开始日期算起，一共多少天（含开始当天）。</p>
+          <button type="button" class="cd-link" id="seasonClose">立即结束并归档</button>
         </div>
       </details>
 
@@ -456,6 +491,7 @@
 
   <div class="bottom">
     <button type="button" class="win-btn" id="winBtn">我赢了</button>
+    <button type="button" class="join-btn" id="joinBtn">我要上榜</button>
   </div>
 </div>
 
@@ -582,7 +618,7 @@ const MAX_SCORE         = 9999;
 const POLL_INTERVAL     = 8000;
 const FLUSH_DELAY       = 1200;
 const ADMIN_DAYS        = 30;
-const SEASON_MONTHS     = 3;
+const SEASON_DAYS       = 90;
 
 const TOKEN_KEY = "sf6-rank-github-token";
 const ADMIN_KEY = "sf6-rank-admin-until";
@@ -608,8 +644,12 @@ const el = {
   copyBtn:     $("#copyBtn"),
   copyBtn2:    $("#copyBtn2"),
 
-  seasonText:  $("#seasonText"),
-  seasonBanner:$("#seasonBanner"),
+  countdown:   $("#countdown"),
+  cdTitle:     $("#cdTitle"),
+  cdRow:       $("#cdRow"),
+  cdD:         $("#cdD"),
+  cdH:         $("#cdH"),
+  cdM:         $("#cdM"),
   historyBtn:  $("#historyBtn"),
   histSheet:   $("#histSheet"),
   histList:    $("#histList"),
@@ -621,8 +661,8 @@ const el = {
   addInput:    $("#addInput"),
 
   seasonPanel: $("#seasonPanel"),
-  seasonName:  $("#seasonName"),
-  seasonEnd:   $("#seasonEnd"),
+  seasonStart: $("#seasonStart"),
+  seasonDays:  $("#seasonDays"),
   seasonSave:  $("#seasonSave"),
   seasonClose: $("#seasonClose"),
 
@@ -638,6 +678,7 @@ const el = {
   empty:       $("#emptyState"),
 
   winBtn:      $("#winBtn"),
+  joinBtn:     $("#joinBtn"),
   winSheet:    $("#winSheet"),
   winTitle:    $("#winTitle"),
   winPick:     $("#winPick"),
@@ -777,17 +818,41 @@ function seasonExpired() {
 }
 
 function newSeason(name) {
-  const start = new Date();
-  const end = new Date(start.getFullYear(), start.getMonth() + SEASON_MONTHS, start.getDate());
-  return { name: name || "S1", start: fmtDate(start), end: fmtDate(end) };
+  const start = fmtDate(new Date());
+  return { name: name || "S1", start: start, days: SEASON_DAYS, end: seasonEndFrom(start, SEASON_DAYS) };
 }
 
-function seasonLabel() {
-  if (!state.season || !state.season.name) return "未设置赛季";
-  if (seasonExpired()) return "本赛季已结束";
+/** 从开始日期算起，共 days 天（含当天），返回最后一天的日期 */
+function seasonEndFrom(start, days) {
+  const d = Math.max(1, Math.min(999, Number(days) || SEASON_DAYS));
+  const s = new Date(start + "T00:00:00+08:00");
+  const e = new Date(s.getTime() + (d - 1) * 864e5);
+  return fmtDate(e);
+}
+
+function renderCountdown() {
+  const hasSeason = !!(state.season && state.season.name);
+  const over = hasSeason && seasonExpired();
+
+  if (!hasSeason) {
+    el.cdTitle.textContent = "尚未开启赛季";
+  } else if (over) {
+    el.cdTitle.textContent = state.season.name + " 已结束";
+  } else {
+    el.cdTitle.textContent = state.season.name + " 赛季倒计时";
+  }
+
+  tickCountdown();
+}
+
+function tickCountdown() {
   const end = seasonEndMs(state.season);
-  const days = Math.max(0, Math.ceil((end - Date.now()) / 864e5));
-  return "剩 " + days + " 天";
+  const diff = end ? Math.max(0, end - Date.now()) : 0;
+
+  el.cdD.textContent = String(Math.floor(diff / 864e5));
+  el.cdH.textContent = String(Math.floor((diff % 864e5) / 36e5)).padStart(2, "0");
+  el.cdM.textContent = String(Math.floor((diff % 36e5) / 6e4)).padStart(2, "0");
+  el.cdRow.classList.toggle("is-over", diff <= 0);
 }
 
 /* ---------- 本地存储 ------------------------------------------------------ */
@@ -1022,30 +1087,18 @@ function render() {
   el.adminTools.hidden = !isAdmin;
   el.adminBox.hidden = !isAdmin;
 
-  el.seasonText.replaceChildren();
-  if (!state.season || !state.season.name) {
-    el.seasonText.textContent = "未设置赛季";
-  } else {
-    const b = document.createElement("b");
-    b.textContent = state.season.name;
-    el.seasonText.append(b, document.createTextNode(" · " + seasonLabel()));
-  }
-
-  if (expired) {
-    el.seasonBanner.textContent = "本赛季已结束，等待群主归档并开启新赛季";
-    el.seasonBanner.hidden = false;
-  } else {
-    el.seasonBanner.hidden = true;
-  }
+  renderCountdown();
 
   el.syncState.hidden = state.loaded;
   el.empty.hidden = !state.loaded || players.length > 0;
 
   if (isAdmin) {
     updateTokenStatus();
-    if (state.season) {
-      if (document.activeElement !== el.seasonName) el.seasonName.value = state.season.name || "";
-      if (document.activeElement !== el.seasonEnd) el.seasonEnd.value = state.season.end || "";
+    if (document.activeElement !== el.seasonStart) {
+      el.seasonStart.value = (state.season && state.season.start) || fmtDate(new Date());
+    }
+    if (document.activeElement !== el.seasonDays) {
+      el.seasonDays.value = (state.season && state.season.days) || SEASON_DAYS;
     }
   }
 
@@ -1208,20 +1261,15 @@ el.addForm.addEventListener("submit", e => {
 /* ---------- 赛季设置 ------------------------------------------------------ */
 el.seasonSave.addEventListener("click", () => {
   if (!canWrite()) return;
-  const name = el.seasonName.value.trim() || "S1";
-  const end = el.seasonEnd.value;
-  if (!end) { toast("请选择结束日期"); return; }
-  if (new Date(end + "T23:59:59+08:00").getTime() < Date.now()) {
-    toast("结束日期已过，赛季会立刻结束");
-  }
-  if (!state.season || !state.season.start) {
-    state.season = { name, start: fmtDate(new Date()), end };
-  } else {
-    state.season = { name, start: state.season.start, end };
-  }
+  const start = el.seasonStart.value || fmtDate(new Date());
+  const days = Math.max(1, Math.min(999, Number(el.seasonDays.value) || SEASON_DAYS));
+  const name = (state.season && state.season.name) || "S1";
+
+  state.season = { name, start, days, end: seasonEndFrom(start, days) };
   render();
   markDirty();
-  toast("赛季已保存");
+
+  toast("赛季已保存：" + start + " 起 " + days + " 天");
 });
 
 el.seasonClose.addEventListener("click", async () => {
@@ -1269,6 +1317,7 @@ function pickBtn(p, on, kind) {
 }
 
 el.winBtn.addEventListener("click", openWinSheet);
+el.joinBtn.addEventListener("click", openJoinSheet);
 el.winClose.addEventListener("click", closeWinSheet);
 el.winSheet.addEventListener("click", e => { if (e.target === el.winSheet) closeWinSheet(); });
 
@@ -1611,6 +1660,7 @@ pendingReq = parseRequest();
 if (isRememberedAdmin()) state.role = "admin";
 render();
 startPolling();
+setInterval(tickCountdown, 1000);
 if (state.role === "admin" && !getToken()) el.tokenForm.hidden = false;
 </script>
 </body>
